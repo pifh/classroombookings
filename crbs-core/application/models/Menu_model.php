@@ -85,6 +85,11 @@ class Menu_model extends CI_Model
 				'icon' => 'disk.png',
 				'url' => site_url('settings/backup'),
 			];
+			$items['setup'][] = [
+				'label' => lang('settings.stats'),
+				'icon' => 'chart_bar.png',
+				'url' => site_url('settings/stats'),
+			];
 		}
 
 		if (has_permission(Permission::SETUP_SESSIONS)) {

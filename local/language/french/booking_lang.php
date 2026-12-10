@@ -162,3 +162,4 @@ $lang['board.title'] = 'État des salles';
 $lang['board.now'] = 'Maintenant';
 $lang['board.next'] = 'À suivre';
 $lang['board.empty'] = 'Aucune salle occupée actuellement.';
+$lang['board.book_button'] = 'Faire une réservation';

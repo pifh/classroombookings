@@ -112,11 +112,13 @@
 		<?php if (!empty($drive_files)): ?>
 
 			<h3><?= lang('settings.backup.drive.files.title') ?></h3>
+			<p class="hint"><?= lang('settings.backup.drive.files.auto_prune') ?></p>
 
 			<table>
 				<tr>
 					<th><?= lang('settings.backup.drive.files.name') ?></th>
 					<th><?= lang('settings.backup.drive.files.date') ?></th>
+					<th></th>
 					<th></th>
 				</tr>
 				<?php foreach ($drive_files as $file): ?>
@@ -134,6 +136,19 @@
 						]);
 						echo form_submit([
 							'value' => lang('settings.backup.restore.button'),
+						]);
+						echo form_close();
+						?>
+					</td>
+					<td>
+						<?php echo form_open('settings/backup/drive_delete', [
+							'class' => 'ni',
+							'onsubmit' => 'return confirm(' . json_encode(sprintf(lang('settings.backup.drive.files.delete_confirm'), $file['name'])) . ');',
+						]); ?>
+						<?php echo form_hidden('file_id', $file['id']); ?>
+						<?php
+						echo form_submit([
+							'value' => lang('settings.backup.drive.files.delete'),
 						]);
 						echo form_close();
 						?>

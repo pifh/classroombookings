@@ -111,6 +111,16 @@ class GoogleDrive
 	}
 
 
+	public function delete_file($access_token, $file_id)
+	{
+		$url = self::FILES_URL . '/' . rawurlencode($file_id);
+
+		return $this->http_request('DELETE', $url, [
+			'headers' => ['Authorization: Bearer ' . $access_token],
+		]);
+	}
+
+
 	public function download_file($access_token, $file_id, $dest_path)
 	{
 		$url = self::FILES_URL . '/' . rawurlencode($file_id) . '?alt=media';

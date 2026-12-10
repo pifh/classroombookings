@@ -64,12 +64,34 @@
 		color: #999999;
 		font-size: 14px;
 	}
+	.header {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 16px;
+	}
+	.book-button {
+		display: inline-block;
+		flex-shrink: 0;
+		padding: 10px 18px;
+		background-color: #2b3e50;
+		color: #ffffff;
+		text-decoration: none;
+		font-size: 14px;
+		font-weight: bold;
+		border-radius: 4px;
+	}
 </style>
 </head>
 <body>
 
-	<h1><?= html_escape(setting('name') ?: 'classroombookings') ?></h1>
-	<div class="updated"><?= html_escape(date_output_long(new DateTime())) ?> &mdash; <?= html_escape(date('H:i')) ?></div>
+	<div class="header">
+		<div>
+			<h1><?= html_escape(setting('name') ?: 'classroombookings') ?></h1>
+			<div class="updated"><?= html_escape(date_output_long(new DateTime())) ?> &mdash; <?= html_escape(date('H:i')) ?></div>
+		</div>
+		<a class="book-button" href="<?= site_url() ?>"><?= html_escape(lang('board.book_button')) ?></a>
+	</div>
 
 	<div class="section">
 		<div class="section-header">

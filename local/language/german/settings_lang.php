@@ -26,6 +26,33 @@ $lang['settings.board.intro'] = 'Wählen Sie, welche Räume auf der öffentliche
 $lang['settings.board.save.success'] = 'Die Tafel-Einstellungen wurden aktualisiert.';
 $lang['settings.board.no_rooms'] = 'Es wurden noch keine Räume eingerichtet.';
 
+$lang['settings.stats'] = 'Belegungsstatistik';
+$lang['settings.stats.intro'] = 'Vergleichen Sie die Raumnutzung nach Raum, Monat und Jahr. Wählen Sie Jahre, Räume und die Messgröße.';
+$lang['settings.stats.help'] = 'Auslastung = gebuchte Zeitfenster ÷ verfügbare Zeitfenster (buchbare Zeiträume an Nicht-Ferientagen innerhalb eines Schuljahres). Stornierte Buchungen werden nicht gezählt. Bewegen Sie den Mauszeiger über eine Zelle für gebucht / verfügbar.';
+$lang['settings.stats.apply'] = 'Anwenden';
+$lang['settings.stats.select_all'] = 'Alle auswählen';
+$lang['settings.stats.select_none'] = 'Alle abwählen';
+$lang['settings.stats.no_data'] = 'Keine Daten für diese Auswahl.';
+$lang['settings.stats.filter.years'] = 'Jahre';
+$lang['settings.stats.filter.metric'] = 'Messgröße';
+$lang['settings.stats.filter.rooms'] = 'Räume';
+$lang['settings.stats.filter.detail_year'] = 'Im Raum-nach-Monat-Tabelle angezeigtes Jahr';
+$lang['settings.stats.metric.rate'] = 'Auslastung';
+$lang['settings.stats.metric.count'] = 'Anzahl der Buchungen';
+$lang['settings.stats.summary.bookings'] = 'Buchungen';
+$lang['settings.stats.summary.slots'] = 'Verfügbare Zeitfenster';
+$lang['settings.stats.summary.rate'] = 'Auslastung';
+$lang['settings.stats.by_room'] = 'Nach Raum';
+$lang['settings.stats.by_year'] = 'Nach Jahr';
+$lang['settings.stats.by_month'] = 'Nach Monat (alle gewählten Räume)';
+$lang['settings.stats.by_room_month'] = 'Raum nach Monat — %d';
+$lang['settings.stats.col.room'] = 'Raum';
+$lang['settings.stats.col.month'] = 'Monat';
+$lang['settings.stats.col.total'] = 'Gesamt';
+$lang['settings.stats.col.bookings'] = 'Buchungen';
+$lang['settings.stats.col.slots'] = 'Zeitfenster';
+$lang['settings.stats.col.rate'] = 'Quote';
+
 $lang['settings.backup'] = 'Sicherung';
 
 $lang['settings.backup.local.title'] = 'Lokale Sicherung';
@@ -60,10 +87,15 @@ $lang['settings.backup.drive.error.auth_failed'] = 'Die Google-Drive-Autorisieru
 $lang['settings.backup.drive.error.not_connected'] = 'Google Drive ist nicht verbunden.';
 $lang['settings.backup.drive.error.upload'] = 'Das Hochladen der Sicherung zu Google Drive ist fehlgeschlagen.';
 $lang['settings.backup.drive.error.download'] = 'Das Herunterladen der Sicherung von Google Drive ist fehlgeschlagen.';
+$lang['settings.backup.drive.error.delete'] = 'Das Löschen der Sicherung auf Google Drive ist fehlgeschlagen.';
+$lang['settings.backup.drive.delete.success'] = 'Die Sicherung wurde von Google Drive gelöscht.';
 $lang['settings.backup.drive.files.title'] = 'Sicherungen auf Drive';
 $lang['settings.backup.drive.files.name'] = 'Name';
 $lang['settings.backup.drive.files.date'] = 'Datum';
+$lang['settings.backup.drive.files.delete'] = 'Löschen';
+$lang['settings.backup.drive.files.delete_confirm'] = '"%s" endgültig von Google Drive löschen? Dies kann nicht rückgängig gemacht werden.';
 $lang['settings.backup.drive.files.empty'] = 'Noch keine Sicherungen auf Google Drive gefunden.';
+$lang['settings.backup.drive.files.auto_prune'] = 'Die tägliche automatische Sicherung (Cron) behält nur die 7 neuesten Sicherungen auf Google Drive und löscht ältere.';
 
 $lang['settings.general.bookings'] = 'Buchungen';
 $lang['settings.general.datetime'] = 'Datum und Uhrzeit';

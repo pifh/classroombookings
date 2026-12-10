@@ -73,6 +73,39 @@ class Cron extends MY_Controller
 		}
 
 		echo 'Uploaded to Google Drive: ' . basename($zip_path) . "\n";
+
+		$this->prune_drive_backups($access_token);
+	}
+
+
+	/**
+	 * Keep only the N most recent backups in the Google Drive appDataFolder.
+	 *
+	 */
+	private function prune_drive_backups($access_token, $keep = 7)
+	{
+		$result = $this->googledrive->list_files($access_token);
+
+		if ( ! $result['success']) {
+			log_message('error', 'Cron::prune_drive_backups() - GoogleDrive::list_files() - ' . $result['error']);
+			return;
+		}
+
+		$files = $result['body']['files'] ?? [];
+
+		if (count($files) <= $keep) return;
+
+		// list_files() already orders by createdTime desc, so the tail is the oldest.
+		$to_delete = array_slice($files, $keep);
+
+		foreach ($to_delete as $file) {
+			$delete_result = $this->googledrive->delete_file($access_token, $file['id']);
+			if ($delete_result['success']) {
+				echo 'Pruned old Drive backup: ' . $file['name'] . "\n";
+			} else {
+				log_message('error', 'Cron::prune_drive_backups() - GoogleDrive::delete_file() - ' . $delete_result['error']);
+			}
+		}
 	}
 
 

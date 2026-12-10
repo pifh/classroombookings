@@ -26,6 +26,33 @@ $lang['settings.board.intro'] = "Choisissez les salles qui apparaissent sur l'é
 $lang['settings.board.save.success'] = "Les réglages de l'écran ont été mis à jour.";
 $lang['settings.board.no_rooms'] = "Aucune salle n'a encore été configurée.";
 
+$lang['settings.stats'] = 'Statistiques d\'occupation';
+$lang['settings.stats.intro'] = 'Comparez l\'utilisation des salles, par salle, par mois et par année. Choisissez les années, les salles et la mesure à comparer.';
+$lang['settings.stats.help'] = 'Taux d\'occupation = créneaux réservés ÷ créneaux disponibles (périodes réservables, hors jours fériés/vacances, dans une session). Les réservations annulées ne sont pas comptées. Survolez une case pour voir réservés / disponibles.';
+$lang['settings.stats.apply'] = 'Appliquer';
+$lang['settings.stats.select_all'] = 'Tout cocher';
+$lang['settings.stats.select_none'] = 'Tout décocher';
+$lang['settings.stats.no_data'] = 'Aucune donnée pour cette sélection.';
+$lang['settings.stats.filter.years'] = 'Années';
+$lang['settings.stats.filter.metric'] = 'Mesure';
+$lang['settings.stats.filter.rooms'] = 'Salles';
+$lang['settings.stats.filter.detail_year'] = 'Année affichée dans le tableau salle par mois';
+$lang['settings.stats.metric.rate'] = 'Taux d\'occupation';
+$lang['settings.stats.metric.count'] = 'Nombre de réservations';
+$lang['settings.stats.summary.bookings'] = 'Réservations';
+$lang['settings.stats.summary.slots'] = 'Créneaux disponibles';
+$lang['settings.stats.summary.rate'] = 'Taux d\'occupation';
+$lang['settings.stats.by_room'] = 'Par salle';
+$lang['settings.stats.by_year'] = 'Par année';
+$lang['settings.stats.by_month'] = 'Par mois (toutes les salles sélectionnées)';
+$lang['settings.stats.by_room_month'] = 'Salle par mois — %d';
+$lang['settings.stats.col.room'] = 'Salle';
+$lang['settings.stats.col.month'] = 'Mois';
+$lang['settings.stats.col.total'] = 'Total';
+$lang['settings.stats.col.bookings'] = 'Réservations';
+$lang['settings.stats.col.slots'] = 'Créneaux';
+$lang['settings.stats.col.rate'] = 'Taux';
+
 $lang['settings.backup'] = 'Sauvegarde';
 
 $lang['settings.backup.local.title'] = 'Sauvegarde locale';
@@ -60,10 +87,15 @@ $lang['settings.backup.drive.error.auth_failed'] = "L'autorisation Google Drive 
 $lang['settings.backup.drive.error.not_connected'] = "Google Drive n'est pas connecté.";
 $lang['settings.backup.drive.error.upload'] = "Échec de l'envoi de la sauvegarde vers Google Drive.";
 $lang['settings.backup.drive.error.download'] = "Échec du téléchargement de la sauvegarde depuis Google Drive.";
+$lang['settings.backup.drive.error.delete'] = "Échec de la suppression de la sauvegarde sur Google Drive.";
+$lang['settings.backup.drive.delete.success'] = 'La sauvegarde a été supprimée de Google Drive.';
 $lang['settings.backup.drive.files.title'] = 'Sauvegardes sur Drive';
 $lang['settings.backup.drive.files.name'] = 'Nom';
 $lang['settings.backup.drive.files.date'] = 'Date';
+$lang['settings.backup.drive.files.delete'] = 'Supprimer';
+$lang['settings.backup.drive.files.delete_confirm'] = 'Supprimer définitivement "%s" de Google Drive ? Cette action est irréversible.';
 $lang['settings.backup.drive.files.empty'] = "Aucune sauvegarde trouvée sur Google Drive pour l'instant.";
+$lang['settings.backup.drive.files.auto_prune'] = "La sauvegarde quotidienne automatique (cron) ne garde que les 7 sauvegardes les plus récentes sur Google Drive et supprime les plus anciennes.";
 
 $lang['settings.general.bookings'] = 'Réservations';
 $lang['settings.general.datetime'] = 'Dates et heures';

@@ -162,3 +162,4 @@ $lang['board.title'] = 'Raumstatus';
 $lang['board.now'] = 'Jetzt';
 $lang['board.next'] = 'Als Nächstes';
 $lang['board.empty'] = 'Derzeit keine Räume belegt.';
+$lang['board.book_button'] = 'Buchung vornehmen';

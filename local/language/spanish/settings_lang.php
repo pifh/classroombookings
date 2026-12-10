@@ -26,6 +26,33 @@ $lang['settings.board.intro'] = 'Elige qué salas aparecen en el panel público 
 $lang['settings.board.save.success'] = 'La configuración del panel se ha actualizado.';
 $lang['settings.board.no_rooms'] = 'Todavía no se ha configurado ninguna sala.';
 
+$lang['settings.stats'] = 'Estadísticas de ocupación';
+$lang['settings.stats.intro'] = 'Compara el uso de las salas por sala, mes y año. Elige los años, las salas y la medida a comparar.';
+$lang['settings.stats.help'] = 'Ocupación = franjas reservadas ÷ franjas disponibles (periodos reservables en días no festivos dentro de una sesión). Las reservas canceladas no se cuentan. Pasa el ratón sobre una celda para ver reservadas / disponibles.';
+$lang['settings.stats.apply'] = 'Aplicar';
+$lang['settings.stats.select_all'] = 'Seleccionar todo';
+$lang['settings.stats.select_none'] = 'Quitar selección';
+$lang['settings.stats.no_data'] = 'Sin datos para esta selección.';
+$lang['settings.stats.filter.years'] = 'Años';
+$lang['settings.stats.filter.metric'] = 'Medida';
+$lang['settings.stats.filter.rooms'] = 'Salas';
+$lang['settings.stats.filter.detail_year'] = 'Año mostrado en la tabla sala por mes';
+$lang['settings.stats.metric.rate'] = 'Tasa de ocupación';
+$lang['settings.stats.metric.count'] = 'Número de reservas';
+$lang['settings.stats.summary.bookings'] = 'Reservas';
+$lang['settings.stats.summary.slots'] = 'Franjas disponibles';
+$lang['settings.stats.summary.rate'] = 'Tasa de ocupación';
+$lang['settings.stats.by_room'] = 'Por sala';
+$lang['settings.stats.by_year'] = 'Por año';
+$lang['settings.stats.by_month'] = 'Por mes (todas las salas seleccionadas)';
+$lang['settings.stats.by_room_month'] = 'Sala por mes — %d';
+$lang['settings.stats.col.room'] = 'Sala';
+$lang['settings.stats.col.month'] = 'Mes';
+$lang['settings.stats.col.total'] = 'Total';
+$lang['settings.stats.col.bookings'] = 'Reservas';
+$lang['settings.stats.col.slots'] = 'Franjas';
+$lang['settings.stats.col.rate'] = 'Tasa';
+
 $lang['settings.backup'] = 'Copia de seguridad';
 
 $lang['settings.backup.local.title'] = 'Copia de seguridad local';
@@ -60,10 +87,15 @@ $lang['settings.backup.drive.error.auth_failed'] = 'La autorización de Google D
 $lang['settings.backup.drive.error.not_connected'] = 'Google Drive no está conectado.';
 $lang['settings.backup.drive.error.upload'] = 'No se pudo subir la copia de seguridad a Google Drive.';
 $lang['settings.backup.drive.error.download'] = 'No se pudo descargar la copia de seguridad desde Google Drive.';
+$lang['settings.backup.drive.error.delete'] = 'No se pudo eliminar la copia de seguridad de Google Drive.';
+$lang['settings.backup.drive.delete.success'] = 'La copia de seguridad se ha eliminado de Google Drive.';
 $lang['settings.backup.drive.files.title'] = 'Copias de seguridad en Drive';
 $lang['settings.backup.drive.files.name'] = 'Nombre';
 $lang['settings.backup.drive.files.date'] = 'Fecha';
+$lang['settings.backup.drive.files.delete'] = 'Eliminar';
+$lang['settings.backup.drive.files.delete_confirm'] = '¿Eliminar definitivamente "%s" de Google Drive? Esta acción no se puede deshacer.';
 $lang['settings.backup.drive.files.empty'] = 'Todavía no hay copias de seguridad en Google Drive.';
+$lang['settings.backup.drive.files.auto_prune'] = 'La copia de seguridad diaria automática (cron) conserva solo las 7 copias más recientes en Google Drive y elimina las más antiguas.';
 
 $lang['settings.general.bookings'] = 'Reservas';
 $lang['settings.general.datetime'] = 'Fechas y horas';

@@ -162,3 +162,4 @@ $lang['board.title'] = 'Room status';
 $lang['board.now'] = 'Now';
 $lang['board.next'] = 'Next';
 $lang['board.empty'] = 'No rooms currently occupied.';
+$lang['board.book_button'] = 'Make a booking';

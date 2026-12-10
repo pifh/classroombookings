@@ -292,6 +292,35 @@ class Backup extends MY_Controller
 
 
 	/**
+	 * Permanently delete one backup from Google Drive.
+	 *
+	 */
+	public function drive_delete()
+	{
+		$file_id = $this->input->post('file_id');
+		$access_token = $this->valid_drive_access_token();
+
+		if ( ! $access_token || empty($file_id)) {
+			$this->session->set_flashdata('saved', msgbox('error', lang('settings.backup.drive.error.not_connected')));
+			redirect('settings/backup');
+			return;
+		}
+
+		$result = $this->googledrive->delete_file($access_token, $file_id);
+
+		if ( ! $result['success']) {
+			log_message('error', 'GoogleDrive::delete_file() - ' . $result['error']);
+			$this->session->set_flashdata('saved', msgbox('error', lang('settings.backup.drive.error.delete') . ' (' . html_escape($result['error']) . ')'));
+			redirect('settings/backup');
+			return;
+		}
+
+		$this->session->set_flashdata('saved', msgbox('info', lang('settings.backup.drive.delete.success')));
+		redirect('settings/backup');
+	}
+
+
+	/**
 	 * Take a safety snapshot of the current state, then perform the
 	 * destructive restore from the given zip path.
 	 *

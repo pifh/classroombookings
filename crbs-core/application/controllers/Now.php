@@ -132,6 +132,12 @@ class Now extends MY_Controller
 			}
 		}
 
+		$sort_by_room_name = function ($a, $b) {
+			return strcasecmp($a['room_name'], $b['room_name']);
+		};
+		usort($now_list, $sort_by_room_name);
+		usort($next_list, $sort_by_room_name);
+
 		$this->data['now'] = $now_list;
 		$this->data['next'] = $next_list;
 		$this->data['current_period'] = $current_period;
