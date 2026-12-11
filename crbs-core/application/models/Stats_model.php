@@ -9,6 +9,9 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  * an available slot is one bookable period on one non-holiday date inside a
  * session, according to the schedule applied to the room's group for that session.
  *
+ * Results are keyed by session so callers can group by calendar year or by
+ * season (session). Key 0 is used for bookings that fall outside any session.
+ *
  */
 class Stats_model extends CI_Model
 {
@@ -42,26 +45,23 @@ class Stats_model extends CI_Model
 
 
 	/**
-	 * Count of (non-cancelled) bookings per room per month.
+	 * All sessions (seasons), newest first.
 	 *
-	 * @return array [room_id => ['YYYY-MM' => count]]
+	 * @return array [session_id => ['name' => ..., 'date_start' => 'Y-m-d', 'date_end' => 'Y-m-d']]
 	 */
-	public function booked(array $room_ids, string $date_from, string $date_to): array
+	public function get_sessions(): array
 	{
-		if (empty($room_ids)) return [];
-
 		$this->db->reset_query();
-		$this->db->select("b.room_id, DATE_FORMAT(b.date, '%Y-%m') AS ym, COUNT(*) AS n", FALSE);
-		$this->db->from('bookings b');
-		$this->db->where('b.status', Bookings_model::STATUS_BOOKED);
-		$this->db->where('b.date >=', $date_from);
-		$this->db->where('b.date <=', $date_to);
-		$this->db->where_in('b.room_id', $room_ids);
-		$this->db->group_by('b.room_id, ym', FALSE);
+		$this->db->select('session_id, name, date_start, date_end');
+		$this->db->order_by('date_start', 'DESC');
 
 		$out = [];
-		foreach ($this->db->get()->result() as $row) {
-			$out[(int) $row->room_id][$row->ym] = (int) $row->n;
+		foreach ($this->db->get('sessions')->result() as $row) {
+			$out[(int) $row->session_id] = [
+				'name' => $row->name,
+				'date_start' => $row->date_start,
+				'date_end' => $row->date_end,
+			];
 		}
 
 		return $out;
@@ -69,10 +69,38 @@ class Stats_model extends CI_Model
 
 
 	/**
-	 * Number of bookable slots per room per month.
+	 * Count of (non-cancelled) bookings per room, session and month.
+	 *
+	 * @return array [room_id => [session_id => ['YYYY-MM' => count]]]
+	 */
+	public function booked(array $room_ids, string $date_from, string $date_to): array
+	{
+		if (empty($room_ids)) return [];
+
+		$this->db->reset_query();
+		$this->db->select("b.room_id, COALESCE(d.session_id, 0) AS session_id, DATE_FORMAT(b.date, '%Y-%m') AS ym, COUNT(*) AS n", FALSE);
+		$this->db->from('bookings b');
+		$this->db->join('dates d', 'd.date = b.date', 'LEFT');
+		$this->db->where('b.status', Bookings_model::STATUS_BOOKED);
+		$this->db->where('b.date >=', $date_from);
+		$this->db->where('b.date <=', $date_to);
+		$this->db->where_in('b.room_id', $room_ids);
+		$this->db->group_by('b.room_id, session_id, ym', FALSE);
+
+		$out = [];
+		foreach ($this->db->get()->result() as $row) {
+			$out[(int) $row->room_id][(int) $row->session_id][$row->ym] = (int) $row->n;
+		}
+
+		return $out;
+	}
+
+
+	/**
+	 * Number of bookable slots per room, session and month.
 	 *
 	 * @param array $rooms Room rows (must have room_id and room_group_id)
-	 * @return array [room_id => ['YYYY-MM' => slots]]
+	 * @return array [room_id => [session_id => ['YYYY-MM' => slots]]]
 	 */
 	public function available(array $rooms, string $date_from, string $date_to): array
 	{
@@ -127,7 +155,7 @@ class Stats_model extends CI_Model
 					foreach ($weekdays as $weekday => $days) {
 						$slots = $days * ($periods_per_day[$schedule_id][$weekday] ?? 0);
 						if ($slots > 0) {
-							$out[$room_id][$ym] = ($out[$room_id][$ym] ?? 0) + $slots;
+							$out[$room_id][$session_id][$ym] = ($out[$room_id][$session_id][$ym] ?? 0) + $slots;
 						}
 					}
 				}

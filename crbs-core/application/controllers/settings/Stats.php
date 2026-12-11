@@ -2,7 +2,8 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
- * Room occupancy statistics, comparable by room, month and year.
+ * Room occupancy statistics, comparable by room, month and period, where a
+ * period is either a calendar year or a season (session).
  * Filters are passed in the query string so a given view can be bookmarked.
  *
  */
@@ -29,16 +30,35 @@ class Stats extends MY_Controller
 
 		$all_rooms = $this->rooms_model->get_all() ?: [];
 		$all_years = $this->stats_model->get_years();
+		$sessions = $this->stats_model->get_sessions();
 
-		// Filters (defaults: every room, the 3 most recent years).
+		// Filters (defaults: every room, seasons if any exist, the 3 most recent periods).
 		$metric = ($this->input->get('metric') === 'count') ? 'count' : 'rate';
 
-		$years = array_values(array_intersect(
-			array_map('intval', (array) $this->input->get('years')),
-			$all_years
-		));
-		if (empty($years)) $years = array_slice($all_years, 0, 3);
-		sort($years);
+		$group_by = $this->input->get('group_by');
+		if ( ! in_array($group_by, ['season', 'year'], true)) {
+			$group_by = ! empty($sessions) ? 'season' : 'year';
+		}
+		$by_season = ($group_by === 'season');
+
+		// Selectable periods: pkey => label (newest first).
+		$all_periods = [];
+		if ($by_season) {
+			foreach ($sessions as $session_id => $session) $all_periods[$session_id] = $session['name'];
+		} else {
+			foreach ($all_years as $year) $all_periods[$year] = (string) $year;
+		}
+
+		$requested = array_map('intval', (array) $this->input->get($by_season ? 'sessions' : 'years'));
+		$periods = array_values(array_intersect($requested, array_keys($all_periods)));
+		if (empty($periods)) $periods = array_slice(array_keys($all_periods), 0, 3);
+
+		// Chronological order (oldest first).
+		if ($by_season) {
+			usort($periods, fn($a, $b) => strcmp($sessions[$a]['date_start'], $sessions[$b]['date_start']));
+		} else {
+			sort($periods);
+		}
 
 		$rooms_by_id = [];
 		foreach ($all_rooms as $room) $rooms_by_id[(int) $room->room_id] = $room;
@@ -51,40 +71,67 @@ class Stats extends MY_Controller
 			$room_ids = array_keys($rooms_by_id);
 		}
 
-		$detail_year = (int) $this->input->get('detail_year');
-		if ( ! in_array($detail_year, $years, true)) $detail_year = end($years) ?: 0;
+		$detail_period = (int) $this->input->get('detail_period');
+		if ( ! in_array($detail_period, $periods, true)) $detail_period = end($periods) ?: 0;
 
-		// Per room, per month cells: [room_id]['YYYY-MM'] => ['booked' => n, 'avail' => n]
+		// Calendar month rows, starting at the first month of the latest season so
+		// that seasons read in their natural order (e.g. Sept to Aug).
+		$first_month = 1;
+		if ($by_season && ! empty($periods)) {
+			$first_month = (int) substr($sessions[end($periods)]['date_start'], 5, 2);
+		}
+		$month_order = [];
+		for ($i = 0; $i < 12; $i++) $month_order[] = (($first_month - 1 + $i) % 12) + 1;
+
+		// cells[room_id][pkey][month number] => ['booked' => n, 'avail' => n]
 		$cells = [];
 
-		if ( ! empty($years) && ! empty($room_ids)) {
+		if ( ! empty($periods) && ! empty($room_ids)) {
 			$selected_rooms = array_map(fn($id) => $rooms_by_id[$id], $room_ids);
-			$from = min($years) . '-01-01';
-			$to = max($years) . '-12-31';
+
+			if ($by_season) {
+				$from = min(array_map(fn($id) => $sessions[$id]['date_start'], $periods));
+				$to = max(array_map(fn($id) => $sessions[$id]['date_end'], $periods));
+			} else {
+				$from = min($periods) . '-01-01';
+				$to = max($periods) . '-12-31';
+			}
 
 			$booked = $this->stats_model->booked($room_ids, $from, $to);
 			$avail = $this->stats_model->available($selected_rooms, $from, $to);
 
+			// Map a (session, month) pair to the period it belongs to (or null).
+			$pkey_for = function (int $session_id, string $ym) use ($by_season, $periods) {
+				$pkey = $by_season ? $session_id : (int) substr($ym, 0, 4);
+				return in_array($pkey, $periods, true) ? $pkey : null;
+			};
+
 			foreach ($room_ids as $room_id) {
-				foreach ($years as $year) {
+				foreach ($periods as $pkey) {
 					foreach (range(1, 12) as $month) {
-						$ym = sprintf('%04d-%02d', $year, $month);
-						$cells[$room_id][$ym] = [
-							'booked' => $booked[$room_id][$ym] ?? 0,
-							'avail' => $avail[$room_id][$ym] ?? 0,
-						];
+						$cells[$room_id][$pkey][$month] = ['booked' => 0, 'avail' => 0];
+					}
+				}
+
+				foreach (['booked' => $booked, 'avail' => $avail] as $field => $data) {
+					foreach ($data[$room_id] ?? [] as $session_id => $months) {
+						foreach ($months as $ym => $n) {
+							$pkey = $pkey_for((int) $session_id, $ym);
+							if ($pkey === null) continue;
+							$cells[$room_id][$pkey][(int) substr($ym, 5, 2)][$field] += $n;
+						}
 					}
 				}
 			}
 		}
 
-		$sum = function (array $room_list, array $years_list, array $months_list) use ($cells) {
+		$sum = function (array $room_list, array $period_list, array $months_list) use ($cells) {
 			$booked = 0;
 			$avail = 0;
 			foreach ($room_list as $room_id) {
-				foreach ($years_list as $year) {
+				foreach ($period_list as $pkey) {
 					foreach ($months_list as $month) {
-						$cell = $cells[$room_id][sprintf('%04d-%02d', $year, $month)] ?? null;
+						$cell = $cells[$room_id][$pkey][$month] ?? null;
 						if ($cell) {
 							$booked += $cell['booked'];
 							$avail += $cell['avail'];
@@ -98,50 +145,53 @@ class Stats extends MY_Controller
 		$all_months = range(1, 12);
 
 		$by_room = [];
-		$by_room_year = [];
+		$by_room_period = [];
 		foreach ($room_ids as $room_id) {
-			$by_room[$room_id] = $sum([$room_id], $years, $all_months);
-			foreach ($years as $year) {
-				$by_room_year[$room_id][$year] = $sum([$room_id], [$year], $all_months);
+			$by_room[$room_id] = $sum([$room_id], $periods, $all_months);
+			foreach ($periods as $pkey) {
+				$by_room_period[$room_id][$pkey] = $sum([$room_id], [$pkey], $all_months);
 			}
 		}
 
-		$by_year = [];
-		foreach ($years as $year) {
-			$by_year[$year] = $sum($room_ids, [$year], $all_months);
+		$by_period = [];
+		foreach ($periods as $pkey) {
+			$by_period[$pkey] = $sum($room_ids, [$pkey], $all_months);
 		}
 
-		$by_month_year = [];
+		$by_month_period = [];
 		$by_month = [];
 		foreach ($all_months as $month) {
-			$by_month[$month] = $sum($room_ids, $years, [$month]);
-			foreach ($years as $year) {
-				$by_month_year[$month][$year] = $sum($room_ids, [$year], [$month]);
+			$by_month[$month] = $sum($room_ids, $periods, [$month]);
+			foreach ($periods as $pkey) {
+				$by_month_period[$month][$pkey] = $sum($room_ids, [$pkey], [$month]);
 			}
 		}
 
 		$by_room_month = [];
 		foreach ($room_ids as $room_id) {
 			foreach ($all_months as $month) {
-				$by_room_month[$room_id][$month] = $sum([$room_id], [$detail_year], [$month]);
+				$by_room_month[$room_id][$month] = $sum([$room_id], [$detail_period], [$month]);
 			}
 		}
 
 		$this->data += [
 			'metric' => $metric,
-			'all_years' => $all_years,
-			'years' => $years,
-			'detail_year' => $detail_year,
+			'group_by' => $group_by,
+			'by_season' => $by_season,
+			'all_periods' => $all_periods,
+			'periods' => $periods,
+			'detail_period' => $detail_period,
+			'month_order' => $month_order,
 			'rooms_by_group' => $this->rooms_model->get_all_grouped(),
 			'room_groups' => $this->room_groups_model->get_all(),
 			'rooms_by_id' => $rooms_by_id,
 			'room_ids' => $room_ids,
-			'total' => $sum($room_ids, $years, $all_months),
+			'total' => $sum($room_ids, $periods, $all_months),
 			'by_room' => $by_room,
-			'by_room_year' => $by_room_year,
-			'by_year' => $by_year,
+			'by_room_period' => $by_room_period,
+			'by_period' => $by_period,
 			'by_month' => $by_month,
-			'by_month_year' => $by_month_year,
+			'by_month_period' => $by_month_period,
 			'by_room_month' => $by_room_month,
 			'month_names' => $this->month_names(),
 		];

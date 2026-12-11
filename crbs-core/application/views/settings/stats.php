@@ -57,9 +57,15 @@ $room_name = fn($id) => html_escape($rooms_by_id[$id]->name ?? ('#' . $id));
 <?php echo form_open(current_url(), ['method' => 'get', 'class' => 'stats-filters']); ?>
 
 	<fieldset>
-		<legend><?= lang('settings.stats.filter.years') ?></legend>
-		<?php foreach ($all_years as $year): ?>
-			<label class="ni"><input type="checkbox" name="years[]" value="<?= $year ?>" <?= in_array($year, $years, true) ? 'checked' : '' ?>> <?= $year ?></label>
+		<legend><?= lang('settings.stats.filter.group_by') ?></legend>
+		<label class="ni"><input type="radio" name="group_by" value="season" <?= $by_season ? 'checked' : '' ?> onchange="this.form.submit()"> <?= lang('settings.stats.group_by.season') ?></label>
+		<label class="ni"><input type="radio" name="group_by" value="year" <?= $by_season ? '' : 'checked' ?> onchange="this.form.submit()"> <?= lang('settings.stats.group_by.year') ?></label>
+	</fieldset>
+
+	<fieldset>
+		<legend><?= lang($by_season ? 'settings.stats.filter.seasons' : 'settings.stats.filter.years') ?></legend>
+		<?php foreach ($all_periods as $pkey => $plabel): ?>
+			<label class="ni"><input type="checkbox" name="<?= $by_season ? 'sessions' : 'years' ?>[]" value="<?= (int) $pkey ?>" <?= in_array($pkey, $periods, true) ? 'checked' : '' ?>> <?= html_escape($plabel) ?></label>
 		<?php endforeach; ?>
 	</fieldset>
 
@@ -85,12 +91,12 @@ $room_name = fn($id) => html_escape($rooms_by_id[$id]->name ?? ('#' . $id));
 		<?php endforeach; ?>
 	</fieldset>
 
-	<?php if (count($years) > 1): ?>
+	<?php if (count($periods) > 1): ?>
 	<fieldset>
-		<legend><?= lang('settings.stats.filter.detail_year') ?></legend>
-		<select name="detail_year">
-			<?php foreach ($years as $year): ?>
-				<option value="<?= $year ?>" <?= ($year === $detail_year) ? 'selected' : '' ?>><?= $year ?></option>
+		<legend><?= lang('settings.stats.filter.detail_period') ?></legend>
+		<select name="detail_period">
+			<?php foreach ($periods as $pkey): ?>
+				<option value="<?= (int) $pkey ?>" <?= ($pkey === $detail_period) ? 'selected' : '' ?>><?= html_escape($all_periods[$pkey]) ?></option>
 			<?php endforeach; ?>
 		</select>
 	</fieldset>
@@ -100,7 +106,7 @@ $room_name = fn($id) => html_escape($rooms_by_id[$id]->name ?? ('#' . $id));
 
 <?php echo form_close(); ?>
 
-<?php if (empty($room_ids) || empty($years)): ?>
+<?php if (empty($room_ids) || empty($periods)): ?>
 
 	<p class="hint"><?= lang('settings.stats.no_data') ?></p>
 
@@ -160,29 +166,29 @@ $room_name = fn($id) => html_escape($rooms_by_id[$id]->name ?? ('#' . $id));
 	<?php
 	// ---- By year (rooms x years) ----------------------------------------
 	$year_cells = [];
-	foreach ($by_room_year as $per_year) foreach ($per_year as $c) $year_cells[] = $c;
+	foreach ($by_room_period as $per_period) foreach ($per_period as $c) $year_cells[] = $c;
 	$year_max = $max_of($year_cells);
 	?>
-	<h3><?= lang('settings.stats.by_year') ?></h3>
+	<h3><?= lang($by_season ? 'settings.stats.by_season' : 'settings.stats.by_year') ?></h3>
 	<table class="stats-table">
 		<tr>
 			<th><?= lang('settings.stats.col.room') ?></th>
-			<?php foreach ($years as $year): ?><th class="stats-num"><?= $year ?></th><?php endforeach; ?>
+			<?php foreach ($periods as $pkey): ?><th class="stats-num"><?= html_escape($all_periods[$pkey]) ?></th><?php endforeach; ?>
 			<th class="stats-num"><?= lang('settings.stats.col.total') ?></th>
 		</tr>
 		<?php foreach ($room_ids as $room_id): ?>
 			<tr>
 				<td><?= $room_name($room_id) ?></td>
-				<?php foreach ($years as $year): ?>
-					<?= $heat_td($by_room_year[$room_id][$year], $year_max) ?>
+				<?php foreach ($periods as $pkey): ?>
+					<?= $heat_td($by_room_period[$room_id][$pkey], $year_max) ?>
 				<?php endforeach; ?>
 				<?= $heat_td($by_room[$room_id], $max_of($by_room)) ?>
 			</tr>
 		<?php endforeach; ?>
 		<tr>
 			<th><?= lang('settings.stats.col.total') ?></th>
-			<?php foreach ($years as $year): ?>
-				<?= $heat_td($by_year[$year], $max_of($by_year)) ?>
+			<?php foreach ($periods as $pkey): ?>
+				<?= $heat_td($by_period[$pkey], $max_of($by_period)) ?>
 			<?php endforeach; ?>
 			<?= $heat_td($total, $max_of([$total])) ?>
 		</tr>
@@ -191,23 +197,23 @@ $room_name = fn($id) => html_escape($rooms_by_id[$id]->name ?? ('#' . $id));
 	<?php
 	// ---- By month (months x years, all selected rooms) -------------------
 	$month_cells = [];
-	foreach ($by_month_year as $per_year) foreach ($per_year as $c) $month_cells[] = $c;
+	foreach ($by_month_period as $per_period) foreach ($per_period as $c) $month_cells[] = $c;
 	$month_max = $max_of($month_cells);
 	?>
 	<h3><?= lang('settings.stats.by_month') ?></h3>
 	<table class="stats-table">
 		<tr>
 			<th><?= lang('settings.stats.col.month') ?></th>
-			<?php foreach ($years as $year): ?><th class="stats-num"><?= $year ?></th><?php endforeach; ?>
-			<?php if (count($years) > 1): ?><th class="stats-num"><?= lang('settings.stats.col.total') ?></th><?php endif; ?>
+			<?php foreach ($periods as $pkey): ?><th class="stats-num"><?= html_escape($all_periods[$pkey]) ?></th><?php endforeach; ?>
+			<?php if (count($periods) > 1): ?><th class="stats-num"><?= lang('settings.stats.col.total') ?></th><?php endif; ?>
 		</tr>
-		<?php foreach (range(1, 12) as $month): ?>
+		<?php foreach ($month_order as $month): ?>
 			<tr>
 				<td><?= html_escape($month_names[$month]) ?></td>
-				<?php foreach ($years as $year): ?>
-					<?= $heat_td($by_month_year[$month][$year], $month_max) ?>
+				<?php foreach ($periods as $pkey): ?>
+					<?= $heat_td($by_month_period[$month][$pkey], $month_max) ?>
 				<?php endforeach; ?>
-				<?php if (count($years) > 1): ?>
+				<?php if (count($periods) > 1): ?>
 					<?= $heat_td($by_month[$month], $max_of($by_month)) ?>
 				<?php endif; ?>
 			</tr>
@@ -220,16 +226,16 @@ $room_name = fn($id) => html_escape($rooms_by_id[$id]->name ?? ('#' . $id));
 	foreach ($by_room_month as $per_month) foreach ($per_month as $c) $rm_cells[] = $c;
 	$rm_max = $max_of($rm_cells);
 	?>
-	<h3><?= sprintf(lang('settings.stats.by_room_month'), (int) $detail_year) ?></h3>
+	<h3><?= sprintf(lang('settings.stats.by_room_month'), html_escape($all_periods[$detail_period] ?? '')) ?></h3>
 	<table class="stats-table">
 		<tr>
 			<th><?= lang('settings.stats.col.room') ?></th>
-			<?php foreach (range(1, 12) as $month): ?><th class="stats-num"><?= html_escape($month_names[$month]) ?></th><?php endforeach; ?>
+			<?php foreach ($month_order as $month): ?><th class="stats-num"><?= html_escape($month_names[$month]) ?></th><?php endforeach; ?>
 		</tr>
 		<?php foreach ($room_ids as $room_id): ?>
 			<tr>
 				<td><?= $room_name($room_id) ?></td>
-				<?php foreach (range(1, 12) as $month): ?>
+				<?php foreach ($month_order as $month): ?>
 					<?= $heat_td($by_room_month[$room_id][$month], $rm_max) ?>
 				<?php endforeach; ?>
 			</tr>
